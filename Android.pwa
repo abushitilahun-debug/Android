@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Audio Player</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- iOS support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    
+    <style>
+        body { font-family: Arial; text-align: center; padding: 20px; }
+        #player { width: 100%; margin: 20px 0; }
+        button { font-size: 24px; padding: 15px; margin: 10px; }
+        /* PWA styling */
+        @media (display-mode: standalone) {
+            body { padding-top: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <h2>Audio Player</h2>
+    <input type="file" id="fileInput" accept="audio/*">
+    <audio id="player" controls></audio>
+    <div>
+        <button onclick="play()">▶ Play</button>
+        <button onclick="pause()">⏸ Pause</button>
+        <button onclick="stop()">⏹ Stop</button>
+    </div>
+    
+    <script>
+        // Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+        
+        const player = document.getElementById('player');
+        const fileInput = document.getElementById('fileInput');
+        
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const url = URL.createObjectURL(file);
+                player.src = url;
+                document.title = "Playing: " + file.name;
+            }
+        });
+        
+        function play() { player.play(); }
+        function pause() { player.pause(); }
+        function stop() { 
+            player.pause();
+            player.currentTime = 0;
+        }
+        
+        // PWA install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            // You can show an install button here
+        });
+    </script>
+</body>
+</html>
